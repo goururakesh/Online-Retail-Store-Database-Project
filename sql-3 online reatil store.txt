@@ -1,0 +1,215 @@
+Enter password: ****
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 10
+Server version: 8.0.43 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> create database retail_store;
+Query OK, 1 row affected (0.39 sec)
+
+mysql> use retail_store;
+Database changed
+mysql> create table customers(customer_id int primary key auto_increment,name varchar(100),email varchar(100)unique,phone varchar(15),address varchar(255));
+Query OK, 0 rows affected (1.28 sec)
+
+mysql> insert into customers(name,email,phone,address)values('Rakesh','goururakesh18@gmail.com','6301018813','Hyderabad'),('Ruchitha','sweetygouru31@gmail.com','6490342998','KPHP');
+Query OK, 2 rows affected (0.23 sec)
+Records: 2  Duplicates: 0  Warnings: 0
+
+mysql> drop database if exists reatil_store;
+Query OK, 0 rows affected, 1 warning (0.08 sec)
+
+mysql> use retail_store;
+Database changed
+mysql> create table products(product_id int primary key auto_increment,product_name varchar(100),category varchar(50),price decimal(10,2),stock_quantity int);
+Query OK, 0 rows affected (0.91 sec)
+mysql> CREATE TABLE orders (
+    ->   order_id INT PRIMARY KEY AUTO_INCREMENT,
+    ->   customer_id INT,
+    ->   product_id INT,
+    ->   quantity INT,
+    ->   price DECIMAL(10,2),
+    ->   FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    ->   FOREIGN KEY (product_id) REFERENCES products(product_id)
+    -> );
+Query OK, 0 rows affected (0.77 sec)
+
+mysql> create table order_details(order_details_id int primary key auto_increment,order_id int,product_id int,quantity int,price decimal(10,2),foreign key(order_id)references orders(order_id),foreign key(product_id)references products(product_id));
+Query OK, 0 rows affected (0.57 sec)
+
+
+mysql> create table payments(payment_id int primary key auto_increment,order_id int,payment_date date,payment_method varchar(10),foreign key(order_id)references orders(order_id));
+Query OK, 0 rows affected (0.59 sec)
+
+
+mysql> INSERT INTO customers (name, email, phone, address)
+    -> VALUES ('prema', 'prema7@gmail.com', '8564834509', 'Mumbai');
+Query OK, 1 row affected (0.19 sec)
+
+mysql> insert into products(product_name,category,price,stock_quantity)values('Rice bag 10kg','Grocery',750.00,25),('cooking oil 1l','Grocery',180.00,25),('soap (pack of 4)','Household',120.00,30),('Toothpaste 150g','personal care',85.00,50),('wheat flour 5kg','grocery',250.00,20);
+Query OK, 5 rows affected (0.14 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO orders (customer_id, product_id, quantity, price)
+    -> VALUES
+    -> (1, 1, 1, 750.00),
+    -> (1, 3, 2, 120.00),
+    -> (2, 4, 2, 85.00);
+Query OK, 3 rows affected (0.21 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> alter table payments add column amount decimal(10,2);
+Query OK, 0 rows affected (2.00 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> ALTER TABLE payments
+    -> MODIFY COLUMN payment_method VARCHAR(30);
+Query OK, 0 rows affected (0.16 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> INSERT INTO payments (order_id, payment_date, payment_method, amount)
+    -> VALUES
+    -> (1, '2025-10-25', 'UPI', 1030.00),
+    -> (2, '2025-10-25', 'CASH', 265.00),
+    -> (3, '2025-10-26', 'CREDIT CARD', 930.00);
+Query OK, 3 rows affected (0.09 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+mysql> CREATE TRIGGER after_order_insert
+    -> AFTER INSERT ON Order_Details
+    -> FOR EACH ROW
+    -> BEGIN
+    ->   UPDATE Products
+    ->   SET stock_quantity = stock_quantity - NEW.quantity
+    ->   WHERE product_id = NEW.product_id;
+    -> END;
+Query OK, 0 rows affected (0.39 sec)
+
+
+mysql> ALTER TABLE orders
+    -> ADD COLUMN order_date DATE;
+Query OK, 0 rows affected (0.53 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql> UPDATE orders SET order_date = '2025-10-25' WHERE order_id = 1;
+Query OK, 1 row affected (0.18 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE orders SET order_date = '2025-10-26' WHERE order_id = 2;
+Query OK, 1 row affected (0.06 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> UPDATE orders SET order_date = '2025-10-27' WHERE order_id = 3;
+Query OK, 1 row affected (0.05 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> CREATE VIEW Sales_Report AS
+    -> SELECT
+    ->     c.name AS customer_name,
+    ->     o.order_date,
+    ->     p.product_name,
+    ->     od.quantity,
+    ->     od.price,
+    ->     pay.payment_method
+    -> FROM Customers c
+    -> JOIN Orders o ON c.customer_id = o.customer_id
+    -> JOIN Order_Details od ON o.order_id = od.order_id
+    -> JOIN Products p ON od.product_id = p.product_id
+    -> JOIN Payments pay ON pay.order_id = o.order_id;
+Query OK, 0 rows affected (0.10 sec)
+
+mysql> SELECT DISTINCT c.name, c.email
+    -> FROM Customers c
+    -> JOIN Orders o ON c.customer_id = o.customer_id;
++----------+-------------------------+
+| name     | email                   |
++----------+-------------------------+
+| Rakesh   | goururakesh18@gmail.com |
+| Ruchitha | sweetygouru31@gmail.com |
++----------+-------------------------+
+2 rows in set (0.15 sec)
+
+mysql> SELECT SUM(quantity * price) AS total_sales
+    -> FROM orders;
++-------------+
+| total_sales |
++-------------+
+|     1160.00 |
++-------------+
+1 row in set (0.03 sec)
+
+mysql> SELECT p.product_name, SUM(od.quantity) AS total_sold
+    -> FROM Order_Details od
+    -> JOIN Products p ON od.product_id = p.product_id
+    -> GROUP BY p.product_name
+    -> ORDER BY total_sold DESC
+    -> LIMIT 1;
+Empty set (0.05 sec)
+
+mysql> SELECT
+    ->   MONTH(order_date) AS month,
+    ->   SUM(quantity * price) AS monthly_sales
+    -> FROM orders
+    -> GROUP BY MONTH(order_date);
++-------+---------------+
+| month | monthly_sales |
++-------+---------------+
+|    10 |       1160.00 |
++-------+---------------+
+1 row in set (0.07 sec)
+
+mysql> SELECT * FROM Sales_Report;
+Empty set (0.00 sec)
+
+mysql> SHOW TABLES;
++------------------------+
+| Tables_in_retail_store |
++------------------------+
+| customers              |
+| order_details          |
+| orders                 |
+| payments               |
+| products               |
+| sales_report           |
++------------------------+
+6 rows in set (0.07 sec)
+
+mysql> SELECT * FROM Products;
++------------+------------------+---------------+--------+----------------+
+| product_id | product_name     | category      | price  | stock_quantity |
++------------+------------------+---------------+--------+----------------+
+|          1 | Rice bag 10kg    | Grocery       | 750.00 |             25 |
+|          2 | cooking oil 1l   | Grocery       | 180.00 |             25 |
+|          3 | soap (pack of 4) | Household     | 120.00 |             30 |
+|          4 | Toothpaste 150g  | personal care |  85.00 |             50 |
+|          5 | wheat flour 5kg  | grocery       | 250.00 |             20 |
++------------+------------------+---------------+--------+----------------+
+5 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Orders;
++----------+-------------+------------+----------+--------+------------+
+| order_id | customer_id | product_id | quantity | price  | order_date |
++----------+-------------+------------+----------+--------+------------+
+|        1 |           1 |          1 |        1 | 750.00 | 2025-10-25 |
+|        2 |           1 |          3 |        2 | 120.00 | 2025-10-26 |
+|        3 |           2 |          4 |        2 |  85.00 | 2025-10-27 |
++----------+-------------+------------+----------+--------+------------+
+3 rows in set (0.00 sec)
+
+mysql> SELECT * FROM Payments;
++------------+----------+--------------+----------------+---------+
+| payment_id | order_id | payment_date | payment_method | amount  |
++------------+----------+--------------+----------------+---------+
+|          7 |        1 | 2025-10-25   | UPI            | 1030.00 |
+|          8 |        2 | 2025-10-25   | CASH           |  265.00 |
+|          9 |        3 | 2025-10-26   | CREDIT CARD    |  930.00 |
++------------+----------+--------------+----------------+---------+
+3 rows in set (0.00 sec)
+
+mysql>
