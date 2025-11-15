@@ -8,6 +8,7 @@ MySQL Workbench / phpMyAdmin – For schema design and visualization
 ER Modeling Tools – For creating ER diagrams (dbdiagram.io / Draw.io)
 Git & GitHub – Version control and project hosting
 VS Code – SQL script editing and documentation
+
            Features
 Fully normalized database (up to 3NF)
 Proper relationships with Primary Keys & Foreign Keys
@@ -18,6 +19,7 @@ Views for reports
 Stored procedures for calculations
 Triggers for automatic inventory updates
 Indexing for performance
+
           📁 Database Schema
 Tables Included
 Customers
